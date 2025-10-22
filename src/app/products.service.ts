@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Product, Strain } from './product/product.model';
+import { Product } from './product/product.model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, filter, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { CapacitorHttp } from '@capacitor/core';
 
 import { ProductCategory, CategoryWithImage } from './product-category/product-category.model';
 import {
@@ -12,7 +13,6 @@ import {
   ProductFilterOptions,
   ProductFilters,
 } from './product-filters/product-filters.model';
-import { CapacitorHttp } from '@capacitor/core';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,7 @@ export class ProductsService {
   private products = new BehaviorSubject<Product[]>([]);
   products$ = this.products.asObservable();
 
-  private currentCategory = new BehaviorSubject<ProductCategory>('FLOWER');
+  private currentCategory = new BehaviorSubject<ProductCategory>('Flower');
   currentCategory$ = this.currentCategory.asObservable();
 
   private currentProduct = new BehaviorSubject<Product | null>(null); // Start with null or a default Product
@@ -31,6 +31,31 @@ export class ProductsService {
     DEFAULT_PRODUCT_FILTERS
   );
   currentProductFilters$ = this.currentProductFilters.asObservable();
+
+  private lastFetchedLocationId: string | null = null;
+
+  // Add this near the top of the service
+  private readonly baseCategories: CategoryWithImage[] = [
+    { category: 'Flower', imageUrl: 'assets/icons/flower.png' },
+    { category: 'Pre-Roll', imageUrl: 'assets/icons/prerolls.png' },
+    { category: 'Edibles', imageUrl: 'assets/icons/edibles.png' },
+    { category: 'Vapes', imageUrl: 'assets/icons/vaporizers.png' },
+    { category: 'Concentrates', imageUrl: 'assets/icons/concentrates.png' },
+    { category: 'Beverage', imageUrl: 'assets/icons/beverages.png' },
+    { category: 'Tinctures', imageUrl: 'assets/icons/tinctures.png' },
+    { category: 'Topicals', imageUrl: 'assets/icons/topicals.png' },
+    { category: 'Accessories', imageUrl: 'assets/icons/accessories.png' },
+  ];
+
+  // Hide Vape by default until we know there are vape products
+  categories$: Observable<CategoryWithImage[]> = this.products$.pipe(
+    map(products => {
+      const hasVape = products.some(p => p.category?.toLowerCase() === 'vapes');
+      return hasVape
+        ? this.baseCategories
+        : this.baseCategories.filter(c => c.category !== 'Vapes');
+    })
+  );
 
   constructor(private http: HttpClient, private route: Router) {
     this.loadProductsFromSessionStorage();
@@ -49,39 +74,43 @@ export class ProductsService {
     sessionStorage.setItem('products', JSON.stringify(products));
   }
 
-  fetchProducts(): Observable<Product[]> {
-    // if (this.products.value.length > 0) {
-    //   console.log('Products already loaded from session storage.');
-    //   return of(this.products.value); 
-    // }
-  
-    const options = {
-      url: `${environment.apiUrl}/products/all-products`,
-      params: { venueId: environment.venueId, keepVapeCategory: 'true' },
-      headers: { 'Content-Type': 'application/json' },
-    };
-  
-    return new Observable<Product[]>((observer) => {
-      CapacitorHttp.get(options)
-        .then((response) => {
-          if (response.status === 200) {
-            const sortedProducts = this.sortProducts(response.data);
-            this.products.next(sortedProducts);
-            this.saveProductsToSessionStorage(sortedProducts);
-            observer.next(sortedProducts);
-            observer.complete();
-          } else {
-            console.error('API request failed:', response);
-            observer.error(response);
-          }
-        })
-        .catch((error) => {
-          console.error('Error fetching products:', error);
-          observer.error(error);
-        });
-    });
+ fetchProducts(toggleVape = false): Observable<Product[]> {
+  // Return cached products if already loaded for the same location
+  if (this.products.value.length > 0) {
+    console.log('Products already loaded for this location.');
+    return of(this.products.value);
   }
-  
+
+  const options = {
+    url: `${environment.apiUrl}/flowhub/inventoryByLocation`,
+    params: { location_id: environment.flowhub_location_rochester, toggleVape: String(toggleVape) },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-auth-api-key': environment.db_api_key,
+    },
+  };
+
+  return new Observable<Product[]>((observer) => {
+    CapacitorHttp.get(options)
+      .then((response) => {
+        if (response.status === 200) {
+          const sortedProducts = this.sortProducts(response.data.products);
+          // this.lastFetchedLocationId = location_id; // ✅ Set current location
+          this.products.next(sortedProducts);
+          this.saveProductsToSessionStorage(sortedProducts);
+          observer.next(sortedProducts);
+          observer.complete();
+        } else {
+          console.error('API request failed:', response);
+          observer.error(response);
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching products:', error);
+        observer.error(error);
+      });
+  });
+}
 
   
   getProducts(): Observable<Product[]> {
@@ -91,100 +120,13 @@ export class ProductsService {
   }
 
   private sortProducts(products: Product[]): Product[] {
-    return products.sort((a, b) => a.title.localeCompare(b.title));
-  }  
-
-  // getFilteredProducts(): Observable<Product[]> {
-  //   return this.products$.pipe(
-  //     filter((productArray) => productArray.length > 0),
-  //     map((productArray) => {
-  //       const {
-  //         sortMethod: { criterion, direction },
-  //       } = this.currentProductFilters.getValue();
-
-  
-  //       return productArray
-  //         .filter(({ category, brand, strainType, weight, thc }) => {
-  //           const {
-  //             brands,
-  //             strains,
-  //             weights,
-  //             potency: { thc: thcRange },
-  //           } = this.currentProductFilters.getValue();
-  
-  //           const isEmpty = (arr: any) => {
-  //             return arr.length < 1;
-  //           };
-  
-  //           const isInRange = (value: number, range: PotencyRange): boolean => {
-  //             const { lower, upper } = range;
-  //             return value >= lower && value <= upper;
-  //           };
-  
-  //           // Default THC to 100 if null or undefined
-  //           const defaultThc = thc ?? '100% THC';
-  
-  //           return (
-  //             category === this.currentCategory.value &&
-  //             (isEmpty(brands) || brands.includes(brand)) &&
-  //             (!strainType ||
-  //               isEmpty(strains) ||
-  //               strains.some((s) =>
-  //                 strainType.toUpperCase().split(' ').includes(s)
-  //               )) &&
-  //             (!weight || isEmpty(weights) || weights.includes(weight)) &&
-  //             (!defaultThc || isInRange(Number(defaultThc.split('%')[0]), thcRange))
-  //           );
-  //         })
-  //         .sort(
-  //           (
-  //             { price: priceA, thc: thcA, title: titleA },
-  //             { price: priceB, thc: thcB, title: titleB }
-  //           ) => {
-  //             let result = 0;
-  
-  //             // Default THC to 100 if null or undefined for sorting
-  //             const defaultThcA = thcA ?? '100';
-  //             const defaultThcB = thcB ?? '100';
-  
-  //             switch (criterion) {
-  //               case 'RECENT': {
-  //                 break;
-  //               }
-  //               case 'PRICE': {
-  //                 if (direction === 'ASC')
-  //                   result = Number(priceA) - Number(priceB);
-  //                 else if (direction === 'DESC')
-  //                   result = Number(priceB) - Number(priceA);
-  //                 break;
-  //               }
-  //               case 'THC': {
-  //                 if (direction === 'ASC')
-  //                   result = Number(defaultThcA) - Number(defaultThcB);
-  //                 else if (direction === 'DESC')
-  //                   result = Number(defaultThcB) - Number(defaultThcA);
-  //                 break;
-  //               }
-  //               case 'ALPHABETICAL': {
-  //                 if (direction === 'ASC')
-  //                   result = titleA.localeCompare(titleB);
-  //                 else if (direction === 'DESC')
-  //                   result = titleB.localeCompare(titleA);
-  //                 break;
-  //               }
-  //               default: {
-  //                 break;
-  //               }
-  //             }
-  
-  //             return result;
-  //           }
-  //         );
-  //     }),
-  //     filter((filteredProducts) => filteredProducts.length > 0) 
-  //   );
-  // }
-  
+    const sorted = products
+      .filter(p => p && typeof p.title === 'string') // filter out invalid products
+      .sort((a, b) => a.title.localeCompare(b.title));
+    
+      console.log(sorted)
+      return sorted;
+  }
 
   getFilteredProducts(searchQuery: string = ''): Observable<Product[]> {
     return this.products$.pipe(
@@ -218,18 +160,20 @@ export class ProductsService {
 
             const isMatchingSearch = searchQuery.trim() === '' || title.toLowerCase().includes(searchQuery.toLowerCase());
 
-            const selectedCategory = this.currentCategory.value;
-            const isMatchingCategory = !selectedCategory || category === selectedCategory;
-
-            const normalizedStrainType: Strain = (strainType ?? '').toUpperCase() as Strain;
-
+            const isMatchingCategory =
+                searchQuery.trim() !== '' || category === this.currentCategory.value;
+  
             return (
               isMatchingSearch && 
               isMatchingCategory &&
               (isEmpty(brands) || brands.includes(brand)) &&
-              (isEmpty(strains) || strains.includes(normalizedStrainType)) &&
-              (!weight || isEmpty(weights) || weights.includes(weight)) &&
-              (!defaultThc || isInRange(Number(defaultThc.split('%')[0]), thcRange))
+              (!strainType ||
+                isEmpty(strains) ||
+                strains.some((s) =>
+                  strainType.toUpperCase().split(' ').includes(s)
+                )) &&
+              (!weight || isEmpty(weights) || weights.includes(weight)) 
+              // (!defaultThc || isInRange(Number(defaultThc.split('%')[0]), thcRange))
             );
           })
           .sort(
@@ -270,7 +214,7 @@ export class ProductsService {
                   else if (direction === 'DESC') result = thcValueB - thcValueA;
                 
                   break;
-                }                
+                } 
                 case 'ALPHABETICAL': {
                   if (direction === 'ASC')
                     result = titleA.localeCompare(titleB);
@@ -287,10 +231,12 @@ export class ProductsService {
             }
           );
       }),
-      filter((filteredProducts) => filteredProducts.length > 0) 
+      tap((filteredProducts) => console.log('🟢 Filtered Products:', filteredProducts)),
+      filter((filteredProducts) => filteredProducts.length > 0) // ✅ Ensure it only emits if there are filtered products
     );
   }
-
+  
+  
 
   getProductFilterOptions(): Observable<ProductFilterOptions> {
     return this.products$.pipe(
@@ -337,17 +283,27 @@ export class ProductsService {
   }
 
   getCategories(): CategoryWithImage[] {
-    return [
-      { category: 'FLOWER', imageUrl: 'assets/icons/flower.png' },
-      { category: 'PREROLL', imageUrl: 'assets/icons/prerolls.png' },
-      { category: 'EDIBLE', imageUrl: 'assets/icons/edibles.png' },
-      { category: 'VAPE', imageUrl: 'assets/icons/vaporizers.png' },
-      { category: 'CONCENTRATES', imageUrl: 'assets/icons/concentrates.png' },
-      { category: 'BEVERAGE', imageUrl: 'assets/icons/beverages.png' },
-      { category: 'TINCTURES', imageUrl: 'assets/icons/tinctures.png' },
-      { category: 'TOPICAL', imageUrl: 'assets/icons/topicals.png' },
-      { category: 'ACCESSORIES', imageUrl: 'assets/icons/accessories.png' },
+    const categories: CategoryWithImage[] = [
+      { category: 'Flower', imageUrl: 'assets/icons/flower.png' },
+      { category: 'Pre-Roll', imageUrl: 'assets/icons/prerolls.png' },
+      { category: 'Edibles', imageUrl: 'assets/icons/edibles.png' },
+      { category: 'Vapes', imageUrl: 'assets/icons/vaporizers.png' },
+      { category: 'Concentrates', imageUrl: 'assets/icons/concentrates.png' },
+      { category: 'Beverage', imageUrl: 'assets/icons/beverages.png' },
+      { category: 'Tinctures', imageUrl: 'assets/icons/tinctures.png' },
+      { category: 'Topicals', imageUrl: 'assets/icons/topicals.png' },
+      { category: 'Accessories', imageUrl: 'assets/icons/accessories.png' },
     ];
+
+    const hasVapeProducts = this.products.value.some(
+      (p) => p.category?.toLowerCase() === 'vapes'
+    );
+
+    console.log(hasVapeProducts)
+
+    return hasVapeProducts
+      ? categories
+      : categories.filter((c) => c.category !== 'Vapes');
   }
 
   getSimilarItems(): Observable<Product[]> {

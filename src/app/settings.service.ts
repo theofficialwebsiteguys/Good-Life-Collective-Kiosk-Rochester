@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, from, map, Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from 'src/environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -144,4 +144,26 @@ export class SettingsService {
     this.getDarkModeEnabled()
   );
   isDarkModeEnabled$ = this.isDarkModeEnabled.asObservable();
+
+  getCarouselImages(): Observable<{ images: string[] }> {
+    const url = `${environment.apiUrl}/banner/images`;
+
+    const location_id = environment.flowhub_location_rochester
+  
+    const params: any = {};
+    if (location_id) {
+      params.location_id = location_id;
+    }
+
+    const options = {
+      method: 'GET',
+      params,
+      url,
+      headers: { 'x-auth-api-key': environment.db_api_key } // Add headers
+    };
+  
+    return from(CapacitorHttp.request(options)).pipe(
+      map((response: any) => response.data) // Extract the `data` property
+    );
+  }
 }

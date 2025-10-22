@@ -19,7 +19,7 @@ export class SingleProductComponent implements OnInit {
   currentProduct: Product = {
     id: '',
     posProductId: '',
-    category: 'FLOWER',
+    category: 'Flower',
     title: '',
     brand: '',
     desc: '',
@@ -29,6 +29,7 @@ export class SingleProductComponent implements OnInit {
     price: '',
     quantity: 0,
     image: '',
+    unit: ''
   };
 
   showFullDescription = false;

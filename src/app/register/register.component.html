@@ -4,7 +4,7 @@
       <div class="login-header-logo">
         <img
           [src]="
-            darkModeEnabled ? 'assets/logo-dark-mode.png' : 'assets/logo.png'
+            darkModeEnabled ? 'assets/logo-dark-mode.png' : 'assets/good-life-logo.png'
           "
           alt="Your Website Guy Logo"
           class="logo"
@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <h1 id="login-heading" class="sr-only">Register for Flower Power</h1>
+    <h1 id="login-heading" class="sr-only">Register for Good Life Collective</h1>
 
     <div *ngIf="error" class="error-message" aria-live="assertive">{{ error }}</div>
 
@@ -25,6 +25,7 @@
           <input
             type="text"
             id="firstName"
+            autocomplete="given-name"
             formControlName="firstName"
             [class.invalid]="
               submitted && registerForm.get('firstName')?.invalid
@@ -47,6 +48,7 @@
             type="text"
             id="lastName"
             formControlName="lastName"
+            autocomplete="family-name"
             [class.invalid]="submitted && registerForm.get('lastName')?.invalid"
             placeholder="Enter your last name"
             required
@@ -70,6 +72,8 @@
           [class.invalid]="submitted && registerForm.get('email')?.invalid"
           placeholder="Enter your email"
           required
+          inputmode="email"
+          autocomplete="email"
           [attr.aria-invalid]="submitted && registerForm.get('email')?.invalid"
         />
         <div
@@ -104,6 +108,7 @@
             type="tel"
             id="phone"
             formControlName="phone"
+            autocomplete="tel"
             [class.invalid]="submitted && registerForm.get('phone')?.invalid"
             placeholder="Enter your phone number"
             required
@@ -126,6 +131,7 @@
             type="tel"
             id="month"
             formControlName="month"
+            autocomplete="bday"
             [class.invalid]="submitted && registerForm.get('month')?.invalid"
             placeholder="MM"
             class="dob-input"
@@ -209,6 +215,29 @@
         </div>
       </div>
 
+      <div class="form-group terms-group">
+        <ion-checkbox
+          id="termsAccepted"
+          formControlName="termsAccepted"
+          aria-required="true"
+          aria-describedby="terms-error"
+        ></ion-checkbox>
+        <label for="termsAccepted" class="terms-label">
+          I acknowledge that my personal data, including location, may be used to personalize offers, promotions, and notifications. My data will not be sold and will be handled in compliance with applicable privacy laws.
+        </label>
+      </div>
+      
+      <!-- Show an error message if they try to submit without checking -->
+      <div 
+        *ngIf="submitted && registerForm.get('termsAccepted')?.invalid" 
+        class="form-error" 
+        id="terms-error" 
+        aria-live="assertive"
+      >
+        You must acknowledge the privacy policy to proceed.
+      </div>
+      
+
       <ion-button
         expand="block"
         type="submit"
@@ -220,7 +249,7 @@
       </ion-button>
     </form>
 
-    <p class="login-link" *ngIf="!isCustomer">
+    <p class="login-link">
       Already have an account?
       <a routerLink="/auth" [queryParams]="{ mode: 'login' }" aria-label="Log in to your account">Login</a>
     </p>

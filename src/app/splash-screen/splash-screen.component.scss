@@ -1,30 +1,27 @@
 .splash-container {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
-  height: 65vh;
-  width: 100%;
+  justify-content: center; // centers vertically
+  align-items: center;
+  min-height: 100vh; // take full viewport height
   padding: 20px;
   box-sizing: border-box;
-  position: relative;
 
   .logo-container {
     display: flex;
     justify-content: center;
     align-items: center;
+    margin-bottom: 30px; // space between logo and text/buttons
     width: 100%;
   }
 
   .logo {
     width: 60%;
-    max-width: 400px; // Prevent logo from being too large on desktops
+    max-width: 400px;
     height: auto;
   }
 
   .age-verification {
-    position: absolute;
-    top: calc(70%); // Adjusted for better alignment
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -35,29 +32,27 @@
       font-size: 1.2rem;
       color: black;
       margin-bottom: 40px;
-      text-align: center;
-      white-space: normal; // Allow text wrapping
       max-width: 80%;
+      line-height: 1.4;
     }
 
     .button-group {
       display: flex;
       flex-direction: row;
+      flex-wrap: wrap; // prevents squishing on small screens
       gap: 15px;
+      justify-content: center;
 
       ion-button {
-        width: 250px;
-        height: 80px;
-        font-size: 1.5rem;
+        width: 220px;
+        height: 60px;
+        font-size: 1.2rem;
         font-weight: bold;
-      }
-
-      .yes-btn {
-        --background: #25463d;
       }
 
       .no-btn {
         --background: #000000;
+        color: var(--ion-color-primary);
       }
     }
   }
@@ -70,17 +65,14 @@
   }
 
   .age-verification {
-    top: 65%;
     .verification-text {
       font-size: 1rem;
     }
 
-    .button-group {
-      ion-button {
-        width: 90px;
-        height: 40px;
-        font-size: 0.9rem;
-      }
+    .button-group ion-button {
+      width: 160px;
+      height: 50px;
+      font-size: 1rem;
     }
   }
 }
@@ -92,9 +84,9 @@
   }
 
   .age-verification {
-    top: 70%;
     .verification-text {
       font-size: 0.9rem;
+      margin-bottom: 20px;
     }
 
     .button-group {
@@ -102,15 +94,11 @@
       gap: 10px;
 
       ion-button {
-        width: 100px;
-        height: 40px;
-        font-size: 0.9rem;
+        width: 100%;
+        max-width: 250px;
+        height: 45px;
+        font-size: 1.2rem;
       }
     }
   }
-}
-
-
-.bottom-section{
-  margin-top: 50px;
 }

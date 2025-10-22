@@ -422,41 +422,12 @@ export class CheckoutComponent implements OnInit {
   
     try {
 
-      console.log('User info changed, creating Alleaves customer...');
-      const newUserData = {
-        fname: this.checkoutInfo.user_info.fname,
-        lname: this.checkoutInfo.user_info.lname,
-        phone: this.checkoutInfo.user_info.phone,
-        email: this.checkoutInfo.user_info.email,
-        dob: '1990-01-01'
-      };
-
-      const alleavesResponse = await this.cartService.createAlleavesCustomer(newUserData);
-      
-      if (alleavesResponse?.id_customer) {
-        console.log('Alleaves Customer Created:', alleavesResponse.id_customer);
-        this.checkoutInfo.user_info.alleaves_customer_id = alleavesResponse.id_customer; // Save the ID
-      } else {
-        console.warn('Failed to create Alleaves Customer');
-      }
-
       const user_id = this.checkoutInfo.user_info.id;
       console.log(this.checkoutInfo.user_info.alleaves_customer_id)
       const points_redeem = this.pointsToRedeem;
       let pos_order_id = 0;
       let points_add = 0;
   
-      const deliveryAddress =
-        this.selectedOrderType === 'delivery'
-          ? {
-              address1: this.deliveryAddress.street.trim(),
-              address2: this.deliveryAddress.apt ? this.deliveryAddress.apt.trim() : null,
-              city: this.deliveryAddress.city.trim(),
-              state: this.deliveryAddress.state.trim(),
-              zip: this.deliveryAddress.zip.trim(),
-              delivery_date: new Date().toISOString().split('T')[0],
-            }
-          : null;
 
           if (this.selectedPaymentMethod === 'aeropay' && this.selectedBankId) {
             this.aeropayService.fetchUsedForMerchantToken(this.aeropayUserId).subscribe({
@@ -485,10 +456,10 @@ export class CheckoutComponent implements OnInit {
           }
 
   
-      const response = await this.cartService.checkout(points_redeem, this.selectedOrderType, deliveryAddress, this.checkoutInfo.user_info.alleaves_customer_id ?? this.originalAllLeaves);
+      const response = await this.cartService.checkout(points_redeem, this.selectedOrderType);
   
-      pos_order_id = response.id_order;
-      points_add = response.subtotal;
+      pos_order_id = response.orderId;
+      points_add = this.finalTotal;
 
      
       await this.cartService.placeOrder(this.originalUserId, pos_order_id, points_redeem ? 0 : points_add, points_redeem, this.finalSubtotal, this.checkoutInfo.cart);

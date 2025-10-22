@@ -100,23 +100,32 @@ export class AuthService {
   //   );
   // }
 
-  register(userData: any, isCustomer: boolean): Observable<any> {
-    const defaultValues = { points: 0, business_id: 1, role: isCustomer ? 'customer' : 'employee' };
-    const payload = { ...userData, ...defaultValues };
+  register(userData: any): Observable<any> {
+    // const defaultValues = { points: 0, business_id: 100 };
+
+    const payload = {
+      ...userData
+    };
+
+    const location_id = userData.location_id;
 
     return new Observable((observer) => {
       CapacitorHttp.post({
-        url: `${this.apiUrl}/register`,
-        headers: { 'Content-Type': 'application/json' },
+        url: `${this.apiUrl}/register${location_id ? `?location_id=${location_id}` : ''}`,
+      headers: { 
+        'x-auth-api-key': environment.db_api_key,
+        'Content-Type': 'application/json'  // ✅ Ensure correct content type
+        },
         data: payload,
       })
         .then((response) => {
-          // this.login({
-          //   email: userData.email,
-          //   password: userData.password,
-          // }).subscribe();
+          this.login({
+            email: userData.email,
+            password: userData.password,
+          }).subscribe();
           observer.next(response.data);
           observer.complete();
+          console.log(response)
         })
         .catch((error) => observer.error(error));
     });
@@ -124,15 +133,13 @@ export class AuthService {
 
   login(credentials: { email: string; password: string }): Observable<any> {
     const payload = {
-      ...credentials,
-      businessId: '1', 
-      businessName: 'Flower Power Dispensers', 
+      ...credentials
     };
 
     return new Observable((observer) => {
       CapacitorHttp.post({
         url: `${this.apiUrl}/login`,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'x-auth-api-key': environment.db_api_key, 'Content-Type': 'application/json' },
         data: payload,
       })
         .then((response) => {

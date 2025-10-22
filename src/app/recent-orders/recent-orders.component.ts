@@ -104,7 +104,6 @@ async sendStatusNotification(userId: number, statusMessage: string) {
     order.items.forEach((item: any) => {
       const cartItem: CartItem = {
         id: item.id,
-        posProductId: item.posProductId,
         image: item.image,
         brand: item.brand,
         desc: item.desc,

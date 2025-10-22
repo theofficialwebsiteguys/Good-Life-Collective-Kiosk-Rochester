@@ -19,7 +19,7 @@ export class ProductListComponent implements OnInit {
 
   constructor(private productService: ProductsService, private accessibilityService: AccessibilityService) {}
 
-  currentCategory: ProductCategory = 'PREROLL';
+  currentCategory: ProductCategory = 'Pre-Roll';
   products$: Observable<Product[]> = of([]);
 
   hasLoaded = false;

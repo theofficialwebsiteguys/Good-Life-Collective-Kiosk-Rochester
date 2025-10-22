@@ -39,7 +39,7 @@ export class SplashScreenComponent implements OnInit {
   
   ngOnInit() {
     const isDarkMode = document.body.classList.contains('dark-mode');
-    this.logoSrc = isDarkMode ? 'assets/logo-dark-mode.png' : 'assets/logo.png';
+    this.logoSrc = isDarkMode ? 'assets/logo-dark-mode.png' : 'assets/good-life-logo.png';
 
     setTimeout(() => {
       this.logoState = 'final';

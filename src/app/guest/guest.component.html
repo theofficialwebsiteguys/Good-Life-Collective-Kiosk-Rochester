@@ -1,40 +1,45 @@
-<div class="guest-container">
-  <div class="guest-header">
-    <h1>Join Our Rewards Program!</h1>
-    <p>
-      Sign up for free or upgrade to our exclusive Membership for even more
-      perks!
-    </p>
+<div class="reward-join">
+  <!-- Gradient hero -->
+  <div class="hero" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="ring"></div>
   </div>
 
-  <ion-button expand="block" routerLink="/auth" [queryParams]="{ mode: 'register' }" aria-label="Sign up for our free rewards program"
-    >Sign Up for Free</ion-button>
+  <header class="copy">
+    <span class="eyebrow">Good Life Collective</span>
+    <h1>Unlock Member Perks</h1>
+    <p>Earn points, get early access, and enjoy exclusive drops.</p>
+  </header>
 
-  <div class="rewards-details" aria-live="polite">
-    <div class="reward-item">
-      <ion-icon name="card-outline" aria-hidden="true"></ion-icon>
-      <div class="reward-header">Free to join</div>
-      <h3>Free Rewards Program</h3>
-      <ul class="reward-list">
-        <li>Earn 1 point for every $1 spent (pre-tax)</li>
-        <li>Redeem any amount of points on all purchases</li>
-        <li>
-          Be the first to know about new products, premiere bundles, and
-          signature events.
-        </li>
-      </ul>
+  <!-- Glass card -->
+  <section class="card">
+    <div class="card-head">
+      <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+      <div class="head-text">
+        <h2>Free Rewards</h2>
+        <p class="muted">No fees · Instant signup</p>
+      </div>
     </div>
-    <div class="reward-item">
-      <ion-icon name="medal-outline"></ion-icon>
-      <div class="reward-header">$99 Annual fee (sign up in-store)</div>
-      <h3>Platinum Tier</h3>
-      <ul class="reward-list">
-        <li>200 bonus points upon joining</li>
-        <li>10% off all in-store purchases of $100+ (pre-tax)</li>
-        <li>Choose any item on the menu for 50% off once every quarter</li>
-        <li>Access to exclusive Flower Power promotions and events</li>
-        <li>Be the first to know about new product drops and restocks on your favorites</li>
-      </ul>
-    </div>
-  </div>
+
+    <ul class="chips" aria-label="Key benefits">
+      <li>1 pt / $1</li>
+      <li>Redeem anytime</li>
+      <li>Early drops</li>
+    </ul>
+
+    <ion-button
+      expand="block"
+      size="large"
+      routerLink="/auth"
+      [queryParams]="{ mode: 'register' }"
+      aria-label="Sign up for our free rewards program"
+    >
+      Join for Free
+    </ion-button>
+
+  </section>
+
+  <!-- Optional fine print -->
+  <p class="fine">By joining, you agree to our Terms & Rewards Policy.</p>
 </div>

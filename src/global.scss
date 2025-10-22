@@ -62,7 +62,7 @@
 /* Add the image inside the loading wrapper */
 .custom-loading .loading-wrapper::before {
   content: "";
-  background: url("assets/logo.png") no-repeat center center;
+  background: url("assets/good-life-logo.png") no-repeat center center;
   background-size: contain;
   width: 100px;  /* Adjust size as needed */
   height: 100px;
@@ -119,7 +119,9 @@ body {
       background-color: var(--ion-color-dark);
     }
     
-    
+    ion-button{
+      color: black !important;
+    }
 
     ion-toolbar {
       --background: var(--ion-color-dark);
@@ -229,6 +231,9 @@ body {
         color: rgba(var(--ion-color-dark-contrast-rgb), 0.9) !important;
       }
 
+      .progress-bar {
+        background-color: var(--ion-color-secondary) !important;
+      }
 
       .points-badge {
         background-color: var(--ion-color-secondary) !important;
@@ -256,18 +261,13 @@ body {
       }
     }
 
-    .account-container, .points-container {
+    .account-container {
       h1 {
         color: rgba(var(--ion-color-dark-contrast-rgb), 0.9) !important;
       }
 
       .user-info,
       .settings {
-
-        .progress-bar {
-          background-color: var(--ion-color-secondary) !important;
-        }
-
         &,
         * {
           background-color: var(--ion-color-primary) !important;
@@ -291,11 +291,11 @@ body {
           ) !important;
         }
 
-        p,
-        h2,
-        label {
-          color: rgba(var(--ion-color-dark-contrast-rgb), 0.9) !important;
-        }
+        // p,
+        // h2,
+        // label {
+        //   color: rgba(var(--ion-color-dark-contrast-rgb), 0.9) !important;
+        // }
       }
     }
 

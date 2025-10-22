@@ -18,7 +18,7 @@ export class ProductComponent implements OnInit {
   @Input() product: Product = {
     id: '',
     posProductId: '',
-    category: 'FLOWER',
+    category: 'Flower',
     title: '',
     brand: '',
     desc: '',
@@ -27,6 +27,8 @@ export class ProductComponent implements OnInit {
     weight: '',
     price: '',
     image: '',
+    unit: '',
+    quantity: 0,
   };
 
   quantity = 1;

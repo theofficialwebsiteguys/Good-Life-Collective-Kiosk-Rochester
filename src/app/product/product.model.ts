@@ -15,4 +15,6 @@ export type Product = {
   weight: string; // .weight
   price: string; // .price
   image: string;  // either .image OR .images[0]
+  quantity: number;
+  unit: string;
 };

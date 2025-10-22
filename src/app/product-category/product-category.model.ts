@@ -1,13 +1,13 @@
 export type ProductCategory =
-  | 'FLOWER'
-  | 'PREROLL'
-  | 'VAPE'
-  | 'CONCENTRATES'
-  | 'BEVERAGE'
-  | 'TINCTURES'
-  | 'EDIBLE'
-  | 'TOPICAL'
-  | 'ACCESSORIES';
+  | 'Flower'
+  | 'Pre-Roll'
+  | 'Vapes'
+  | 'Concentrates'
+  | 'Beverage'
+  | 'Tinctures'
+  | 'Edibles'
+  | 'Topicals'
+  | 'Accessories';
 
   export interface CategoryWithImage {
     category: ProductCategory;

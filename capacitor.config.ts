@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.flowerpowerdispensers.kiosk',
-  appName: 'Flower Power Dispensers',
+  appId: 'com.goodlifecollective.kiosk',
+  appName: 'Good Life Collective Rochester',
   webDir: 'www',
   plugins: {
     CapacitorHttp: {
@@ -18,7 +18,7 @@ const config: CapacitorConfig = {
       presentationOptions: ["badge", "sound", "alert"]
     },
     DeepLinks: {
-      schemes: ["flowerPower"],
+      schemes: ["goodlife"],
       hosts: ["dispensary-api-ac9613fa4c11.herokuapp.com"]
     }
   },

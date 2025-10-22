@@ -18,7 +18,7 @@ export class ProductCategoryComponent implements OnInit {
     private router: Router
   ) {}
 
-  @Input() category: CategoryWithImage = { category: 'FLOWER', imageUrl: '' };
+  @Input() category: CategoryWithImage = { category: 'Flower', imageUrl: '' };
 
   ngOnInit() {}
 

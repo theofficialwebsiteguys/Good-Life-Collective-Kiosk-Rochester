@@ -2,6 +2,8 @@
   position: relative;
   height: 250px; /* Adjust height as needed */
   overflow: hidden;
+  margin: 20px;
+  border-radius: 10px;
 }
 
 .carousel-slide {
@@ -34,7 +36,7 @@
 
 .banner-content img {
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: fill; /* Fills the container without leaving gaps */
 }
 
@@ -43,4 +45,8 @@
   .carousel-container {
     height: 350px;
   }
+}
+
+.location-chip{
+  color: black;
 }

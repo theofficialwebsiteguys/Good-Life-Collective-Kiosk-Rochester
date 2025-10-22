@@ -189,7 +189,7 @@ export class RegisterComponent {
       password: formData.password,
     };
 
-    this.authService.register(userData, this.isCustomer).subscribe({
+    this.authService.register(userData).subscribe({
       next: () => {
         this.loading = false;
         this.resetForm();
